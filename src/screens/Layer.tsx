@@ -8,12 +8,12 @@ import SquaresSetup from './SquaresSetup'
 import TablesSetup from './TablesSetup'
 
 /** Full-screen layer. It is a history entry, so the phone's Back button closes it. */
-export default function Layer({ kind, deck }: { kind: Kind; deck?: Question[] }) {
+export default function Layer({ kind, deck, table }: { kind: Kind; deck?: Question[]; table?: number }) {
   const navigate = useNavigate()
   const ref = useRef<HTMLDivElement>(null)
   const section = SECTIONS.find((s) => s.id === kind)!
   const close = () => navigate(-1)
-  const [options, setOptions] = useState<Options | undefined>(deck && DEFAULT_OPTIONS)
+  const [options, setOptions] = useState<Options | undefined>(table ? { ...DEFAULT_OPTIONS, tables: [table] } : deck && DEFAULT_OPTIONS)
   const [fixed] = useState(deck) // the list must not change while practising
   const start = (change: Partial<Options>) => setOptions({ ...DEFAULT_OPTIONS, ...change })
   const Setup = { tables: TablesSetup, math: MathSetup, squares: SquaresSetup }[kind]

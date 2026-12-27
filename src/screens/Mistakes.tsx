@@ -56,10 +56,21 @@ export default function Mistakes() {
         <h1 className="text-3xl font-black">My Mistakes</h1>
         {groups.map((g) => (
           <section key={g.id} className="rounded-3xl bg-(--card) p-4 shadow">
-            <h2 className="flex items-center gap-2 text-xl font-black" style={{ color: g.color }}>
-              <Icon name={g.id} className="size-10" />
-              <span className="text-(--text)">{g.title}</span>
-            </h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-xl font-black" style={{ color: g.color }}>
+                <Icon name={g.id} className="size-10" />
+                <span className="text-(--text)">{g.title}</span>
+              </h2>
+              {g.all.length > 0 && (
+                <button
+                  onClick={() => confirm(`Clear all ${g.title} mistakes?`) && drop(g.all)}
+                  aria-label={`Clear all ${g.title} mistakes`}
+                  className="min-h-12 shrink-0 rounded-full border-2 border-current/20 px-3 text-sm font-black"
+                >
+                  🗑️ Clear all
+                </button>
+              )}
+            </div>
             {!g.open.length && <p className="my-2 font-bold">🌟 No mistakes here.</p>}
             <ul>{g.open.map(row)}</ul>
             <button
@@ -75,11 +86,6 @@ export default function Mistakes() {
                 <summary className="min-h-12 content-center font-black">Mastered ⭐ {g.done.length}</summary>
                 <ul>{g.done.map(row)}</ul>
               </details>
-            )}
-            {g.all.length > 0 && (
-              <button onClick={() => confirm(`Clear all ${g.title} mistakes?`) && drop(g.all)} className="min-h-12 px-2 font-bold underline">
-                Clear all
-              </button>
             )}
           </section>
         ))}

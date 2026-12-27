@@ -15,6 +15,16 @@ Next step: push to GitHub, deploy on Vercel, check on a phone
 - [ ] 6 Polish and publish
 
 ## Session history (newest first)
+### 2026-12-27 (new design and 3 features)
+- Done: home screen with all sections as tiles (no swipe reel, no side dots), tables shown 10 at a time, "More below" button on long setup screens, missing number questions, weak tables view, formula cards with memory recall
+- Files changed: src/ (screens, components/Sheet.tsx and formulas.ts new, store, engine), PROGRESS.md
+- Tested how, and result: 21 tests, build and lint passed; Chromium at 280, 360 and 1366 px: no sideways scroll, new features opened and worked
+- Not finished: real phone check; formulas not compared with a textbook
+### 2026-12-27 (small change)
+- Done: "Clear all" moved to the right of each section name on /mistakes
+- Files changed: src/screens/Mistakes.tsx
+- Tested how, and result: 19 tests, build and lint passed; Chromium at 280 and 390 px: clears only that section, Undo restores it
+- Not finished: real phone check
 ### 2026-12-27 (Phase 6)
 - Done: offline app (PWA) with icons, Settings (long press) with save backup, restore backup and reset, confetti every 10 stars
 - Files changed: vite.config.ts, index.html, package.json, package-lock.json, public/ icons, src/ (store/backup.ts and screens/Settings.tsx new, Practice.tsx, Player.tsx, progress.ts, index.css)
@@ -60,6 +70,8 @@ Next step: push to GitHub, deploy on Vercel, check on a phone
 - None found
 
 ## Decisions (and why)
+- Home shows all sections at once; replaces the swipe sections and dots in section 4 (owner request).
+- Range tabs replace the 2–5 to 31–40 quick buttons, so the tables grid does not scroll.
 - No Keep going / Stop popup; questions continue until close (owner request; replaces section 5 of MATH_APP_PROMPT.md).
 - No mascot (owner request; replaces section 11).
 - Tables go to 40 (owner request; replaces 30 in MATH_APP_PROMPT.md section 6).
@@ -67,4 +79,4 @@ Next step: push to GitHub, deploy on Vercel, check on a phone
 - Phase 2 animations use CSS; Motion can be added in Phase 6 if needed.
 
 ## Ideas (ask before building)
--
+- Read questions aloud

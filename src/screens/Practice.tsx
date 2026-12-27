@@ -1,105 +1,90 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import Icon from '../components/Icon'
-import { APP_NAME, SECTIONS } from '../sections'
+import { APP_NAME, EXTRAS, SECTIONS } from '../sections'
 import { mastered, useProgress } from '../store/progress'
+import Formulas from './Formulas'
 import Layer from './Layer'
 import Settings from './Settings'
+import WeakTables from './WeakTables'
+
+const NOTES = { tables: 'Up to 40', math: '+ − × ÷', squares: 'x² x³ √ ∛', mistakes: '' }
 
 export default function Practice() {
-  const [active, setActive] = useState(0)
-  const feed = useRef<HTMLElement>(null)
   const navigate = useNavigate()
-  const layer: string | undefined = useLocation().state?.layer
-
+  const state = useLocation().state
+  const layer: string | undefined = state?.layer
   const items = Object.values(useProgress((s) => s.items))
-  const [now] = useState(Date.now)
-  const reviews = items.filter((i) => i.due > 0 && i.due <= Math.max(now, Date.now())).length
+  const reviews = items.filter((i) => i.due > 0 && i.due <= Date.now()).length
   const mistakes = items.filter((i) => i.mistake && !mastered(i)).length
 
   const hold = useRef<number>(undefined)
-  const openSettings = () => navigate('/', { state: { layer: 'settings' } })
+  const open = (id: string) => navigate('/', { state: { layer: id } })
   const stopHold = () => clearTimeout(hold.current)
-
-  const goTo = (i: number) => feed.current?.children[i]?.scrollIntoView({ behavior: 'smooth' })
-
-  const start = (id: string) =>
-    id === 'mistakes' ? navigate('/mistakes') : navigate('/', { state: { layer: id } })
 
   return (
     <>
-      <main
-        ref={feed}
-        inert={!!layer}
-        aria-label={APP_NAME}
-        className="h-dvh snap-y snap-mandatory overflow-y-auto"
-        onScroll={(e) => setActive(Math.round(e.currentTarget.scrollTop / e.currentTarget.clientHeight))}
-      >
-        {SECTIONS.map((s, i) => (
-          <section key={s.id} className="safe flex h-dvh snap-start snap-always">
-            <div
-              className="panel relative mx-auto mr-8 flex w-full max-w-xl flex-col items-center justify-center gap-[2.5vmin] overflow-hidden rounded-[2rem] p-4 text-center text-white shadow-xl sm:mx-auto"
-              style={{ backgroundColor: s.color }}
+      <main inert={!!layer} className="safe mx-auto flex min-h-dvh max-w-5xl flex-col gap-3">
+        <header className="flex items-center justify-between gap-2">
+          <div>
+            <h1 className="text-3xl font-black">{APP_NAME}</h1>
+            <p className="font-bold opacity-70">What shall we practise?</p>
+          </div>
+          <button
+            aria-label="Settings for parents (press and hold)"
+            onPointerDown={() => (hold.current = window.setTimeout(() => open('settings'), 1000))}
+            onPointerUp={stopHold}
+            onPointerLeave={stopHold}
+            onPointerCancel={stopHold}
+            onContextMenu={(e) => e.preventDefault()}
+            onClick={(e) => e.detail === 0 && open('settings')}
+            className="size-12 shrink-0 touch-none rounded-full bg-(--card) text-xl shadow [-webkit-touch-callout:none]"
+          >
+            ⚙️
+          </button>
+        </header>
+
+        {reviews > 0 && (
+          <p className="pop rounded-2xl bg-amber-300 px-4 py-2 text-center font-black text-slate-900">
+            ⭐ {reviews} {reviews === 1 ? 'question' : 'questions'} to review today
+          </p>
+        )}
+
+        <div className="grid flex-1 auto-rows-fr grid-cols-2 gap-3 md:max-h-128 lg:grid-cols-4">
+          {SECTIONS.map((s, i) => (
+            <button
+              key={s.id}
+              onClick={() => (s.id === 'mistakes' ? navigate('/mistakes') : open(s.id))}
+              className="tile block-btn panel flex min-h-36 min-w-0 flex-col items-center justify-center gap-1 rounded-3xl p-2 text-white"
+              style={{ backgroundColor: s.color, animationDelay: `${i * 60}ms` }}
             >
-              <Icon name={s.id} className="size-[clamp(5rem,26vmin,12rem)] shrink-0" />
-              <h2 className="relative text-[clamp(1.6rem,8vmin,3rem)] leading-tight font-black">{s.title}</h2>
-              {s.id === 'mistakes' && <p className="text-xl font-black">{mistakes} to practise</p>}
-              <button
-                onClick={() => start(s.id)}
-                className="block-btn relative min-h-14 w-full max-w-64 shrink-0 rounded-full bg-white text-2xl font-black"
-                style={{ color: s.color }}
-              >
-                ▶ Start
-              </button>
-              {i < SECTIONS.length - 1 && (
-                <button onClick={() => goTo(i + 1)} className="relative min-h-12 px-4 font-bold">
-                  ↑ Swipe up
-                </button>
-              )}
-            </div>
-          </section>
-        ))}
+              <Icon name={s.id} className="size-[clamp(3.5rem,20vmin,8rem)]" />
+              <span className="text-[clamp(1rem,5vmin,1.6rem)] leading-tight font-black">{s.title}</span>
+              <span className="text-sm font-bold">{s.id === 'mistakes' ? `${mistakes} to practise` : NOTES[s.id]}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 min-[340px]:grid-cols-2">
+          {EXTRAS.map((s) => (
+            <button
+              key={s.id}
+              onClick={() => open(s.id)}
+              className="block-btn flex min-h-20 items-center gap-2 rounded-3xl bg-(--card) p-3 text-left leading-tight font-black"
+            >
+              <span className="shrink-0 rounded-2xl p-1 text-white" style={{ background: s.color }}>
+                <Icon name={s.id} className="size-10" />
+              </span>
+              {s.title}
+            </button>
+          ))}
+        </div>
       </main>
 
-      {reviews > 0 && !layer && (
-        <p className="pointer-events-none fixed inset-x-0 bottom-[max(.25rem,env(safe-area-inset-bottom))] mx-auto w-fit rounded-full text-sm bg-white px-4 py-1 font-black text-slate-900 shadow">
-          ⭐ {reviews} {reviews === 1 ? 'question' : 'questions'} to review today
-        </p>
-      )}
-
-      <button
-        inert={!!layer}
-        aria-label="Settings for parents (press and hold)"
-        onPointerDown={() => (hold.current = window.setTimeout(openSettings, 1000))}
-        onPointerUp={stopHold}
-        onPointerLeave={stopHold}
-        onPointerCancel={stopHold}
-        onContextMenu={(e) => e.preventDefault()}
-        onClick={(e) => e.detail === 0 && openSettings()}
-        className="fixed top-[max(1.25rem,env(safe-area-inset-top))] left-[max(1.25rem,env(safe-area-inset-left))] size-12 touch-none rounded-full bg-white text-xl shadow [-webkit-touch-callout:none]"
-      >
-        ⚙️
-      </button>
       {layer === 'settings' && <Settings />}
-
-      <nav inert={!!layer} aria-label="Sections" className="fixed top-1/2 right-0 flex -translate-y-1/2 flex-col">
-        {SECTIONS.map((s, i) => (
-          <button
-            key={s.id}
-            onClick={() => goTo(i)}
-            aria-label={s.title}
-            aria-current={active === i}
-            className="grid size-12 place-items-center"
-          >
-            <span
-              className={`block w-3 rounded-full ring-2 ring-white ${active === i ? 'h-7' : 'h-3'}`}
-              style={{ background: s.color }}
-            />
-          </button>
-        ))}
-      </nav>
-
-      {(layer === 'tables' || layer === 'math' || layer === 'squares') && <Layer key={layer} kind={layer} />}
+      {layer === 'formulas' && <Formulas />}
+      {layer === 'weak' && <WeakTables />}
+      {(layer === 'tables' || layer === 'math' || layer === 'squares') && <Layer key={layer} kind={layer} table={state.table} />}
     </>
   )
 }

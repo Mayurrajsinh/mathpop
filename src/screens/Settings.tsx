@@ -35,14 +35,14 @@ export default function Settings() {
     if (!data) return setMessage('This is not a MathPop backup. Nothing was changed.')
     if (!confirm('Replace the progress on this device with the backup?')) return
     useSettings.setState(data.settings)
-    useProgress.setState({ items: data.items })
+    useProgress.setState({ items: data.items, cards: data.cards })
     setMessage('Backup restored.')
   }
 
   function reset() {
     if (!confirm('Delete all tables, mistakes and progress on this device?')) return
     useSettings.setState(DEFAULTS)
-    useProgress.setState({ items: {} })
+    useProgress.setState({ items: {}, cards: {} })
     setMessage('All progress was deleted.')
   }
 

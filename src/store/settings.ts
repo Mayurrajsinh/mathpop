@@ -11,6 +11,7 @@ export type Settings = {
   lastToday: number[]
   product: boolean
   factors: boolean
+  missing: boolean
   upTo: 10 | 12
   ops: Op[]
   level: Level
@@ -21,7 +22,7 @@ export type Settings = {
 }
 
 export const DEFAULTS: Settings = {
-  myTables: [], lastToday: [], product: true, factors: false, upTo: 10,
+  myTables: [], lastToday: [], product: true, factors: false, missing: false, upTo: 10,
   ops: [...OPS], level: 'easy', powers: [...POWERS], from: 1, to: 10,
 }
 
@@ -46,8 +47,9 @@ export function clean(saved: unknown): Settings {
   return {
     myTables: tableList(s.myTables),
     lastToday: tableList(s.lastToday),
-    product: s.product !== false || !factors,
+    product: s.product !== false || (!factors && s.missing !== true),
     factors,
+    missing: s.missing === true,
     upTo: s.upTo === 12 ? 12 : 10,
     ops: chosen(s.ops, OPS),
     level: s.level === 'medium' || s.level === 'hard' ? s.level : 'easy',

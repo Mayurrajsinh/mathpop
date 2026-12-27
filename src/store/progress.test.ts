@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_OPTIONS as o, tableFactors, tableProduct } from '../engine/questions'
-import { apply, mastered, newSession, nextCard, toQuestion } from './progress'
+import { DEFAULT_OPTIONS as o, tableFactors, tableMissing, tableProduct } from '../engine/questions'
+import { apply, mastered, newSession, nextCard, toQuestion, weakTables } from './progress'
 
 const q = tableProduct([3], 10, () => 0.5)
 const run = (old: Parameters<typeof apply>[0], r: Parameters<typeof apply>[4]) => apply(old, q, 'tables', 'easy', r, 1000)
@@ -27,5 +27,17 @@ describe('memory and mistakes', () => {
     const back = toQuestion(apply(undefined, f, 'tables', 'easy', { type: 'hint' }, 1))
     expect(back.check(f.answer)).toBe(true)
     expect(back.check([...f.answer].reverse())).toBe(true)
+  })
+})
+
+describe('missing number and weak tables', () => {
+  it('asks for the missing number', () => {
+    const m = tableMissing([7], 10, () => 0.75)
+    expect([m.text, m.answer, m.check([8])]).toEqual(['7 × ? = 56', [8], true])
+  })
+  it('adds up mistakes for each table', () => {
+    const m = tableMissing([7], 10, () => 0.75)
+    const item = apply(apply(undefined, m, 'tables', 'easy', { type: 'wrong', value: '1' }, 1), m, 'tables', 'easy', { type: 'hint' }, 2)
+    expect(weakTables({ [item.id]: item })).toEqual([[7, 2]])
   })
 })

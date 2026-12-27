@@ -14,7 +14,7 @@ export type Question = {
 
 export type Random = () => number
 
-export type TableOptions = { tables: number[]; upTo: number; product: boolean; factors: boolean }
+export type TableOptions = { tables: number[]; upTo: number; product: boolean; factors: boolean; missing: boolean }
 
 export const OPS = ['+', '−', '×', '÷'] as const
 export type Op = (typeof OPS)[number]
@@ -25,7 +25,7 @@ export type Power = (typeof POWERS)[number]
 export type Options = TableOptions & { ops: Op[]; level: Level; powers: Power[]; from: number; to: number }
 
 export const DEFAULT_OPTIONS: Options = {
-  tables: [2, 3, 4, 5, 10], upTo: 10, product: true, factors: false,
+  tables: [2, 3, 4, 5, 10], upTo: 10, product: true, factors: false, missing: false,
   ops: [...OPS], level: 'easy', powers: [...POWERS], from: 1, to: 10,
 }
 
@@ -43,6 +43,12 @@ export function tableProduct(tables: number[], upTo: number, rnd: Random): Quest
   const a = pick(tables, rnd)
   const b = int(1, upTo, rnd)
   return single(`table:${a}x${b}`, `${a} × ${b} = ?`, a * b, repeatAdd(a, b))
+}
+
+export function tableMissing(tables: number[], upTo: number, rnd: Random): Question {
+  const a = pick(tables, rnd)
+  const b = int(1, upTo, rnd)
+  return single(`missing:${a}x${b}`, `${a} × ? = ${a * b}`, b, `${a * b} ÷ ${a} = ${b}`)
 }
 
 export function pairCheck(target: number, { tables, upTo }: { tables: number[]; upTo: number }) {
@@ -119,8 +125,9 @@ export function power(type: Power, [from, to]: readonly [number, number], rnd: R
 
 function make(kind: Kind, rnd: Random, options: Options): Question {
   if (kind === 'tables') {
-    const { tables, upTo, product, factors } = options
-    const style = product && factors ? pick([tableProduct, tableFactors], rnd) : factors ? tableFactors : tableProduct
+    const { tables, upTo, product, factors, missing } = options
+    const styles = [product && tableProduct, missing && tableMissing, factors && tableFactors].filter((s) => !!s)
+    const style = styles.length > 1 ? pick(styles, rnd) : (styles[0] ?? tableProduct)
     return style(tables, upTo, rnd)
   }
   if (kind === 'math') return arithmetic(pick(options.ops, rnd), rnd, options.level)

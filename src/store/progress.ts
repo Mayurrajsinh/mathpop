@@ -47,7 +47,7 @@ export function fits(i: Item, kind: Kind, o: Options) {
       return o.factors && o.tables.some((t) => target % t === 0 && target / t <= o.upTo)
     }
     const [a, b] = rest.split('x').map(Number)
-    return o.product && o.tables.includes(a) && b <= o.upTo
+    return (type === 'missing' ? o.missing : o.product) && o.tables.includes(a) && b <= o.upTo
   }
   if (kind === 'math') {
     const op = rest.includes('+') ? '+' : rest.includes('-') ? '−' : rest.includes('x') ? '×' : '÷'
@@ -85,7 +85,25 @@ export const valid = (i: Item) =>
   (i.pairs === undefined || (numbers(i.pairs.tables) && Number.isFinite(i.pairs.upTo))) &&
   [i.box, i.due, i.wrong, i.hints, i.streak, i.lastDate].every(Number.isFinite)
 
+/** Table number and how often it went wrong or needed a hint, worst first. */
+export function weakTables(items: Items): [number, number][] {
+  const total = new Map<number, number>()
+  for (const i of Object.values(items)) {
+    if (i.kind !== 'tables' || !i.mistake) continue
+    const table = i.pairs ? i.answer[0] : Number(i.id.split(/[:x]/)[1])
+    total.set(table, (total.get(table) ?? 0) + i.wrong + i.hints)
+  }
+  return [...total].sort((a, b) => b[1] - a[1] || a[0] - b[0])
+}
+
+export type Cards = Record<string, { box: number; due: number }>
+
+export const cleanCards = (v: unknown): Cards =>
+  Object.fromEntries(Object.entries((v ?? {}) as Cards).filter(([, c]) => Number.isFinite(c?.box) && Number.isFinite(c?.due)))
+
 type Store = {
+  cards: Cards
+  review: (id: string, knew: boolean) => void
   items: Items
   record: (q: Question, kind: Kind, level: Options['level'], r: Result) => void
   remove: (ids: string[]) => void
@@ -96,6 +114,11 @@ export const useProgress = create<Store>()(
   persist(
     (set) => ({
       items: {},
+      cards: {},
+      review: (id, knew) => set((s) => {
+        const box = knew ? Math.min(5, (s.cards[id]?.box ?? 1) + 1) : 1
+        return { cards: { ...s.cards, [id]: { box, due: Date.now() + (knew ? GAPS[box - 1] * DAY : 0) } } }
+      }),
       record: (q, kind, level, r) => set((s) => ({ items: { ...s.items, [q.id]: apply(s.items[q.id], q, kind, level, r, Date.now()) } })),
       remove: (ids) => set((s) => ({ items: Object.fromEntries(Object.entries(s.items).filter(([id]) => !ids.includes(id))) })),
       restore: (old) => set((s) => ({ items: { ...s.items, ...Object.fromEntries(old.map((i) => [i.id, i])) } })),
@@ -106,6 +129,7 @@ export const useProgress = create<Store>()(
       storage: createJSONStorage(() => safeStorage),
       merge: (saved, current) => ({
         ...current,
+        cards: cleanCards((saved as { cards?: Cards })?.cards),
         items: Object.fromEntries(Object.entries((saved as { items?: Items })?.items ?? {}).filter(([, i]) => valid(i))),
       }),
     },
