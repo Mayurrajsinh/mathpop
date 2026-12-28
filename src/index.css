@@ -2,6 +2,8 @@
 
 :root { --bg: #FFF9F0; --text: #1F2544; --card: #fff; color-scheme: light dark; }
 @media (prefers-color-scheme: dark) { :root { --bg: #15182B; --text: #F5F3FF; --card: #232742; } }
+:root[data-theme="light"] { --bg: #FFF9F0; --text: #1F2544; --card: #fff; color-scheme: light; }
+:root[data-theme="dark"] { --bg: #15182B; --text: #F5F3FF; --card: #232742; color-scheme: dark; }
 
 body { margin: 0; background: var(--bg); color: var(--text); font-family: Nunito, system-ui, sans-serif; }
 button, a { -webkit-tap-highlight-color: transparent; cursor: pointer; touch-action: manipulation; }

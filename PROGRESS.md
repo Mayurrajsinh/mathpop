@@ -15,6 +15,9 @@ Next step: push to GitHub, deploy on Vercel, check on a phone
 - [ ] 6 Polish and publish
 
 ## Session history (newest first)
+### 2026-12-28 (3 owner changes)
+- Done: auto move to box 2 (tables two numbers), light/dark button, English/Hindi/Gujarati, own formula sections with sign keys and fraction line
+- Not finished: Settings, weak tables text, hint explanations and built-in formulas are English only; Hindi/Gujarati need a native check; real phone check
 ### 2026-12-27 (new design and 3 features)
 - Done: home screen with all sections as tiles (no swipe reel, no side dots), tables shown 10 at a time, "More below" button on long setup screens, missing number questions, weak tables view, formula cards with memory recall
 - Files changed: src/ (screens, components/Sheet.tsx and formulas.ts new, store, engine), PROGRESS.md

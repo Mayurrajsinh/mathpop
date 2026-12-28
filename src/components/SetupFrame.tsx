@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 /** A button that is either on or off. */
@@ -35,7 +36,7 @@ export default function SetupFrame({ color, title, action, disabled, onAction, c
   return (
     <div className="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col gap-2 pt-2">
       <h2 className="panel shrink-0 rounded-2xl px-4 py-2 text-xl leading-tight font-black text-white" style={{ backgroundColor: color }}>
-        {title}
+        {t(title)}
       </h2>
       <div className="relative flex min-h-0 flex-1 flex-col">
         <div ref={list} onScroll={measure} onClick={() => requestAnimationFrame(measure)} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-1 pb-2">
@@ -56,7 +57,7 @@ export default function SetupFrame({ color, title, action, disabled, onAction, c
         className="block-btn mb-1 min-h-14 w-full shrink-0 rounded-full text-2xl font-black text-white disabled:opacity-40"
         style={{ background: color }}
       >
-        {action}
+        {t(action)}
       </button>
     </div>
   )

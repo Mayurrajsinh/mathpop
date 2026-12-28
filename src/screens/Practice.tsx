@@ -1,3 +1,5 @@
+import { t } from '../i18n'
+import { usePrefs } from '../store/prefs'
 import { useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import Icon from '../components/Icon'
@@ -18,6 +20,8 @@ export default function Practice() {
   const reviews = items.filter((i) => i.due > 0 && i.due <= Date.now()).length
   const mistakes = items.filter((i) => i.mistake && !mastered(i)).length
 
+  const theme = usePrefs((s) => s.theme)
+  const dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
   const hold = useRef<number>(undefined)
   const open = (id: string) => navigate('/', { state: { layer: id } })
   const stopHold = () => clearTimeout(hold.current)
@@ -25,10 +29,20 @@ export default function Practice() {
   return (
     <>
       <main inert={!!layer} className="safe mx-auto flex min-h-dvh max-w-5xl flex-col gap-3">
-        <header className="flex items-center justify-between gap-2">
+        <header className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h1 className="text-3xl font-black">{APP_NAME}</h1>
-            <p className="font-bold opacity-70">What shall we practise?</p>
+            <p className="font-bold opacity-70">{t('What shall we practise?')}</p>
+          </div>
+          <div className="ml-auto flex items-center gap-2">
+            <select aria-label="Language" value={usePrefs.getState().lang} onChange={(e) => usePrefs.setState({ lang: e.target.value as 'en' })} className="h-12 rounded-full bg-(--card) px-2 font-black shadow">
+              <option value="en">English</option>
+              <option value="hi">हिन्दी</option>
+              <option value="gu">ગુજરાતી</option>
+            </select>
+            <button aria-label="Light or dark" onClick={() => usePrefs.setState({ theme: dark ? 'light' : 'dark' })} className="size-12 rounded-full bg-(--card) text-xl shadow">
+              {dark ? '☀️' : '🌙'}
+            </button>
           </div>
           <button
             aria-label="Settings for parents (press and hold)"
@@ -46,7 +60,7 @@ export default function Practice() {
 
         {reviews > 0 && (
           <p className="pop rounded-2xl bg-amber-300 px-4 py-2 text-center font-black text-slate-900">
-            ⭐ {reviews} {reviews === 1 ? 'question' : 'questions'} to review today
+            ⭐ {reviews} {t('to review today')}
           </p>
         )}
 
@@ -59,8 +73,8 @@ export default function Practice() {
               style={{ backgroundColor: s.color, animationDelay: `${i * 60}ms` }}
             >
               <Icon name={s.id} className="size-[clamp(3.5rem,20vmin,8rem)]" />
-              <span className="text-[clamp(1rem,5vmin,1.6rem)] leading-tight font-black">{s.title}</span>
-              <span className="text-sm font-bold">{s.id === 'mistakes' ? `${mistakes} to practise` : NOTES[s.id]}</span>
+              <span className="text-[clamp(1rem,5vmin,1.6rem)] leading-tight font-black">{t(s.title)}</span>
+              <span className="text-sm font-bold">{s.id === 'mistakes' ? `${mistakes} ${t('to practise')}` : NOTES[s.id]}</span>
             </button>
           ))}
         </div>
@@ -75,7 +89,7 @@ export default function Practice() {
               <span className="shrink-0 rounded-2xl p-1 text-white" style={{ background: s.color }}>
                 <Icon name={s.id} className="size-10" />
               </span>
-              {s.title}
+              {t(s.title)}
             </button>
           ))}
         </div>

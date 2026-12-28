@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import Icon from '../components/Icon'
@@ -52,14 +53,14 @@ export default function Mistakes() {
   return (
     <>
       <main inert={!!active} className="safe mx-auto flex min-h-dvh max-w-xl flex-col gap-4">
-        <Link to="/" className="flex min-h-14 items-center self-start rounded-full bg-(--card) px-5 font-black shadow">← Back</Link>
-        <h1 className="text-3xl font-black">My Mistakes</h1>
+        <Link to="/" className="flex min-h-14 items-center self-start rounded-full bg-(--card) px-5 font-black shadow">{t('← Back')}</Link>
+        <h1 className="text-3xl font-black">{t('My Mistakes')}</h1>
         {groups.map((g) => (
           <section key={g.id} className="rounded-3xl bg-(--card) p-4 shadow">
             <div className="flex items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-xl font-black" style={{ color: g.color }}>
                 <Icon name={g.id} className="size-10" />
-                <span className="text-(--text)">{g.title}</span>
+                <span className="text-(--text)">{t(g.title)}</span>
               </h2>
               {g.all.length > 0 && (
                 <button
@@ -79,7 +80,7 @@ export default function Mistakes() {
               className="mt-2 min-h-14 w-full rounded-full text-xl font-black text-white disabled:opacity-50"
               style={{ background: g.color }}
             >
-              ▶ Practice
+              {t('▶ Practice')}
             </button>
             {g.done.length > 0 && (
               <details className="mt-2">

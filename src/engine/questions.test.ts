@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { arithmetic, DEFAULT_OPTIONS, nextQuestion, power, tableFactors, type Question } from './questions'
+import { firstBoxDone, arithmetic, DEFAULT_OPTIONS, nextQuestion, power, tableFactors, type Question } from './questions'
 
 /** Works out the question text independently of the engine. */
 function solve(q: Question) {
@@ -74,4 +74,9 @@ describe('question engine', () => {
       expect(q.answer[0]).toBeLessThanOrEqual(38)
     }
   })
+})
+
+it('moves to the second box only when the first number is complete', () => {
+  const q = { ...tableFactors([11], 2, () => 0.9) } // 22 = ? × ?
+  expect([firstBoxDone(q, '1'), firstBoxDone(q, '11'), firstBoxDone(q, '2')]).toEqual([false, true, true])
 })

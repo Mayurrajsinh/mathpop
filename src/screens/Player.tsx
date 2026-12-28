@@ -1,5 +1,6 @@
+import { t } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
-import type { Kind, Options, Question } from '../engine/questions'
+import { firstBoxDone, type Kind, Options, Question } from '../engine/questions'
 import { newSession, nextCard, useProgress } from '../store/progress'
 
 const SOUND_KEY = 'mathpop-sound'
@@ -97,6 +98,7 @@ export default function Player({ kind, color, options, deck, onStop }: Props) {
     const updated = values.map((v, i) => (i === box ? (v === '0' ? digit : v + digit) : v))
     setValues(updated)
     if (updated.every(Boolean) && q.check(updated.map(Number))) succeed()
+    else if (box === 0 && !values[1] && firstBoxDone(q, updated[0])) setBox(1)
   }
 
   function erase() {
@@ -150,9 +152,9 @@ export default function Player({ kind, color, options, deck, onStop }: Props) {
   if (done) {
     return (
       <div className="pop m-auto flex w-full max-w-sm flex-col items-center gap-4 text-center">
-        <h2 className="text-3xl font-black">Well done! ⭐ {stars}</h2>
+        <h2 className="text-3xl font-black">{t('Well done!')} ⭐ {stars}</h2>
         <button autoFocus onClick={onStop} className="min-h-14 w-full rounded-full text-2xl font-black text-white" style={{ background: color }}>
-          Done
+          {t('Done')}
         </button>
       </div>
     )
@@ -216,19 +218,19 @@ export default function Player({ kind, color, options, deck, onStop }: Props) {
               </div>
 
               <p role="status" className="min-h-6 text-xl font-black">
-                {solved ? '🌟 Great!' : wrong && !values.some(Boolean) ? '🙂 Try again' : ''}
+                {solved ? t('🌟 Great!') : wrong && !values.some(Boolean) ? t('🙂 Try again') : ''}
               </p>
               <button {...press(showHint)} className={`block-btn min-h-12 shrink-0 rounded-full bg-amber-300 px-6 text-lg font-black text-slate-900 ${wrong >= 2 && !hint ? 'glow' : ''}`}>
-                💡 Hint
+                {t('💡 Hint')}
               </button>
               {hint && (
                 <p className="max-w-xs text-center text-lg font-bold break-words">
-                  Answer: <b>{q.answer.join(' × ')}</b>
+                  {t('Answer')}: <b>{q.answer.join(' × ')}</b>
                   <br />
                   {q.hint}
                 </p>
               )}
-              <button onClick={skip} className="min-h-12 px-4 font-bold">↑ Swipe up to skip</button>
+              <button onClick={skip} className="min-h-12 px-4 font-bold">{t('↑ Swipe up to skip')}</button>
             </div>
           </div>
         </div>

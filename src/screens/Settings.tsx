@@ -1,3 +1,4 @@
+import { usePrefs } from '../store/prefs'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { makeBackup, readBackup } from '../store/backup'
@@ -36,13 +37,15 @@ export default function Settings() {
     if (!confirm('Replace the progress on this device with the backup?')) return
     useSettings.setState(data.settings)
     useProgress.setState({ items: data.items, cards: data.cards })
+    usePrefs.setState({ custom: data.custom })
     setMessage('Backup restored.')
   }
 
   function reset() {
-    if (!confirm('Delete all tables, mistakes and progress on this device?')) return
+    if (!confirm('Delete all tables, own formulas, mistakes and progress on this device?')) return
     useSettings.setState(DEFAULTS)
     useProgress.setState({ items: {}, cards: {} })
+    usePrefs.setState({ custom: [] })
     setMessage('All progress was deleted.')
   }
 

@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useState } from 'react'
 import SetupFrame, { Chip, chip } from '../components/SetupFrame'
 import type { TableOptions } from '../engine/questions'
@@ -75,7 +76,7 @@ export default function TablesSetup({ color, onStart }: { color: string; onStart
         <>
           <div role="group" aria-label="Which tables" className="grid grid-cols-2 gap-2">
             {([['mine', 'My Tables'], ['today', 'Today’s Tables']] as const).map(([key, label]) => (
-              <Chip key={key} color={color} on={mode === key} onClick={() => setMode(key)}>{label}</Chip>
+              <Chip key={key} color={color} on={mode === key} onClick={() => setMode(key)}>{t(label)}</Chip>
             ))}
           </div>
           {mode === 'mine' && (

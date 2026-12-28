@@ -140,3 +140,12 @@ export function nextQuestion(kind: Kind, previousId?: string, rnd: Random = Math
   for (let i = 0; i < 20 && q.id === previousId; i++) q = make(kind, rnd, options)
   return q
 }
+
+/** Two numbers: true when the first box is complete, so typing can move to the second. */
+export function firstBoxDone(q: Question, typed: string) {
+  if (!q.pairs) return false
+  const target = q.answer[0] * q.answer[1]
+  const good = Array.from({ length: target }, (_, i) => i + 1).filter((f) => q.check([f, target / f])).map(String)
+  if (good.some((f) => f !== typed && f.startsWith(typed))) return false
+  return good.includes(typed) || typed.length >= Math.max(...good.map((f) => f.length))
+}
